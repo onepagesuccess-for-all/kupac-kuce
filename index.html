@@ -957,8 +957,14 @@ function sendFormSubmit() {
   btn.textContent = "Šalje se...";
   statusEl.textContent = "";
 
+  statusEl.style.color = "#9c9890";
+  statusEl.textContent = "Slanje je u toku, može potrajati do pola minuta. Molimo ne zatvarajte stranicu.";
+  const ctrl = new AbortController();
+  const tmo = setTimeout(() => ctrl.abort(), 30000);
+
   fetch(`https://formsubmit.co/ajax/${AGENCIJA_EMAIL}`, {
     method: 'POST',
+    signal: ctrl.signal,
     headers: {
       'Content-Type': 'application/json',
       'Accept': 'application/json'
@@ -968,18 +974,26 @@ function sendFormSubmit() {
       poruka: text
     })
   })
-  .then(res => res.json())
-  .then(data => {
+  .then(res => res.json().then(data => ({ ok: res.ok, data })))
+  .then(({ ok, data }) => {
+    clearTimeout(tmo);
     btn.disabled = false;
     btn.textContent = "Pošalji profil";
-    statusEl.style.color = "#8fce8f";
-    statusEl.textContent = "✓ Profil je uspešno poslat. Hvala!";
+    const uspeh = ok && data && (data.success === true || data.success === "true");
+    if (uspeh) {
+      statusEl.style.color = "#8fce8f";
+      statusEl.textContent = "✓ Profil je uspešno poslat. Hvala!";
+    } else {
+      statusEl.style.color = "#e08a8a";
+      statusEl.textContent = "Slanje nije potvrđeno. Pokušajte ponovo ili pošaljite preko WhatsApp-a.";
+    }
   })
   .catch(err => {
+    clearTimeout(tmo);
     btn.disabled = false;
     btn.textContent = "Pošalji profil";
     statusEl.style.color = "#e08a8a";
-    statusEl.textContent = "Slanje nije uspelo. Probajte WhatsApp ili kopirajte tekst.";
+    statusEl.textContent = "Slanje nije uspelo ili traje predugo. Pokušajte ponovo ili pošaljite preko WhatsApp-a.";
   });
 }
 
