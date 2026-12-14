@@ -988,7 +988,9 @@ function sendFormSubmit() {
       statusEl.textContent = "✓ Profil je uspešno poslat. Hvala!";
     } else {
       statusEl.style.color = "#e08a8a";
-      statusEl.textContent = "Slanje nije potvrđeno. Pokušajte ponovo ili pošaljite preko WhatsApp-a.";
+      let razlog = "";
+      try { razlog = (data && data.message) ? String(data.message).slice(0, 200) : ""; } catch (e) {}
+      statusEl.textContent = "Slanje nije potvrđeno. Pokušajte ponovo ili pošaljite preko WhatsApp-a." + (razlog ? " [Odgovor servisa: " + razlog + " | HTTP " + (ok ? "OK" : "greška") + ", success=" + (data ? String(data.success) : "?") + "]" : " [nema poruke od servisa, success=" + (data ? String(data.success) : "?") + "]");
     }
   })
   .catch(err => {
