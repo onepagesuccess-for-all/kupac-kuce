@@ -916,6 +916,7 @@ function closeModal() {
 /* ====== PODESI OVDE broj telefona i email agencije ====== */
 const AGENCIJA_WHATSAPP_BROJ = "381641180879"; // bez + i bez razmaka
 const AGENCIJA_EMAIL = "stanzasvakidan@gmail.com";
+const WEB3FORMS_KEY = "014bbdb8-bc8e-4390-9a88-dfbfa8d63676"; // javni ključ, nije tajna
 
 function sendWhatsApp() {
   const text = encodeURIComponent(buildSummaryText());
@@ -965,7 +966,7 @@ function sendFormSubmit() {
   const ctrl = new AbortController();
   const tmo = setTimeout(() => ctrl.abort(), 120000);
 
-  fetch(`https://formsubmit.co/ajax/${AGENCIJA_EMAIL}`, {
+  fetch("https://api.web3forms.com/submit", {
     method: 'POST',
     signal: ctrl.signal,
     headers: {
@@ -973,8 +974,10 @@ function sendFormSubmit() {
       'Accept': 'application/json'
     },
     body: JSON.stringify({
-      _subject: "Novi profil željene kuće",
-      poruka: text
+      access_key: WEB3FORMS_KEY,
+      subject: "Novi profil željene kuće",
+      from_name: "Dobra Prilika - upitnik",
+      message: text
     })
   })
   .then(res => res.json().then(data => ({ ok: res.ok, data })))
@@ -988,9 +991,7 @@ function sendFormSubmit() {
       statusEl.textContent = "✓ Profil je uspešno poslat. Hvala!";
     } else {
       statusEl.style.color = "#e08a8a";
-      let razlog = "";
-      try { razlog = (data && data.message) ? String(data.message).slice(0, 200) : ""; } catch (e) {}
-      statusEl.textContent = "Slanje nije potvrđeno. Pokušajte ponovo ili pošaljite preko WhatsApp-a." + (razlog ? " [Odgovor servisa: " + razlog + " | HTTP " + (ok ? "OK" : "greška") + ", success=" + (data ? String(data.success) : "?") + "]" : " [nema poruke od servisa, success=" + (data ? String(data.success) : "?") + "]");
+      statusEl.textContent = "Slanje nije potvrđeno. Pokušajte ponovo ili pošaljite preko WhatsApp-a.";
     }
   })
   .catch(err => {
